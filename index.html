@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RESONANCE — Interactive Audio Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- Loading sequence -->
+    <div class="loader" id="loader">
+      <div class="loader__cube">
+        <div class="loader__cube-inner">
+          <div class="loader__face"></div>
+          <div class="loader__face"></div>
+          <div class="loader__face"></div>
+          <div class="loader__face"></div>
+          <div class="loader__face"></div>
+          <div class="loader__face"></div>
+        </div>
+      </div>
+      <div class="loader__bar"><span></span></div>
+      <div class="loader__text">INITIALIZING RESONANCE</div>
+    </div>
+
+    <!-- Custom cursor -->
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-trail" id="cursorTrail"></div>
+
+    <!-- Ambient background -->
+    <canvas class="ambient" id="ambient"></canvas>
+
+    <!-- Main app -->
+    <div class="app" id="app">
+      <!-- Header -->
+      <header class="header reveal">
+        <div class="header__brand">
+          <div class="header__mark">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5" opacity="0.4" />
+              <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width="1.5" opacity="0.7" />
+              <circle cx="16" cy="16" r="4" fill="currentColor" />
+            </svg>
+          </div>
+          <span class="header__name">RESONANCE</span>
+        </div>
+
+        <nav class="header__nav">
+          <button class="chip chip--active" data-pack="synth">SYNTH</button>
+          <button class="chip" data-pack="drums">DRUMS</button>
+          <button class="chip" data-pack="ambient">AMBIENT</button>
+          <button class="chip" data-pack="bass">BASS</button>
+          <button class="chip" data-pack="fx">FX</button>
+          <button class="chip" data-pack="words">WORDS</button>
+        </nav>
+
+        <div class="header__actions">
+          <button class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+            <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          </button>
+          <button class="icon-btn" id="infoBtn" aria-label="Info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero / Title section -->
+      <section class="hero reveal">
+        <div class="hero__label">
+          <span class="dot"></span> LIVE AUDIO INSTRUMENT
+        </div>
+        <h1 class="hero__title">
+          <span class="line">Shape</span>
+          <span class="line"><em>sound</em> in</span>
+          <span class="line">real time.</span>
+        </h1>
+        <p class="hero__desc">
+          A playable audiovisual instrument built with the Web Audio API.
+          Trigger pads, layer loops, mix sound packs, and watch the canvas react to every beat.
+        </p>
+      </section>
+
+      <!-- Visualizer -->
+      <section class="visualizer-wrap reveal">
+        <canvas class="visualizer" id="visualizer"></canvas>
+        <div class="vinyl" id="vinyl">
+          <div class="vinyl__disc">
+            <div class="vinyl__label"></div>
+          </div>
+        </div>
+        <div class="visualizer__overlay">
+          <div class="visualizer__stat">
+            <span class="visualizer__label">FREQ</span>
+            <span class="visualizer__value" id="freqValue">—</span>
+          </div>
+          <div class="visualizer__stat">
+            <span class="visualizer__label">PADS</span>
+            <span class="visualizer__value" id="padsValue">0 / 16</span>
+          </div>
+          <div class="visualizer__stat">
+            <span class="visualizer__label">BPM</span>
+            <span class="visualizer__value" id="bpmValue">120</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pad grid -->
+      <section class="pads-section reveal">
+        <div class="pads-header">
+          <div class="pads-header__title">
+            <span class="mono-label">PADS</span>
+            <h2 class="pads-header__name" id="packName">Synth Pack</h2>
+          </div>
+          <div class="pads-header__hint">
+            Click pads or use keyboard <kbd>1</kbd>–<kbd>9</kbd>, <kbd>Q</kbd>–<kbd>R</kbd>
+          </div>
+        </div>
+
+        <div class="pad-grid" id="padGrid"></div>
+      </section>
+
+      <!-- Control deck -->
+      <section class="deck reveal">
+        <div class="deck__panel">
+          <div class="deck__group">
+            <span class="mono-label">VOLUME</span>
+            <div class="slider-row">
+              <input type="range" id="volume" min="0" max="100" value="70" class="slider" />
+              <span class="slider-value" id="volumeValue">70</span>
+            </div>
+          </div>
+
+          <div class="deck__group">
+            <span class="mono-label">TEMPO</span>
+            <div class="slider-row">
+              <input type="range" id="tempo" min="60" max="240" value="120" class="slider" />
+              <span class="slider-value" id="tempoValue">120</span>
+            </div>
+          </div>
+
+          <div class="deck__group">
+            <span class="mono-label">REVERB</span>
+            <div class="slider-row">
+              <input type="range" id="reverb" min="0" max="100" value="30" class="slider" />
+              <span class="slider-value" id="reverbValue">30</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck__actions">
+          <button class="btn btn--primary" id="loopBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span>LOOP</span>
+          </button>
+          <button class="btn btn--ghost" id="randomBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            <span>RANDOMIZE</span>
+          </button>
+          <button class="btn btn--ghost" id="recordBtn">
+            <span class="rec-dot"></span>
+            <span>RECORD</span>
+          </button>
+          <button class="btn btn--ghost" id="clearBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>CLEAR</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="footer reveal">
+        <div class="footer__left">
+          <span class="mono-label">RESONANCE v1.0</span>
+          <p>An interactive audiovisual instrument. Built with Web Audio API + Canvas.</p>
+        </div>
+        <div class="footer__right">
+          <span class="mono-label">SHORTCUTS</span>
+          <div class="footer__shortcuts">
+            <span><kbd>Space</kbd> Play/Stop loop</span>
+            <span><kbd>R</kbd> Randomize</span>
+            <span><kbd>T</kbd> Theme</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Info modal -->
+    <div class="modal" id="infoModal">
+      <div class="modal__backdrop" data-close></div>
+      <div class="modal__content">
+        <button class="modal__close" data-close aria-label="Close">&times;</button>
+        <h2 class="modal__title">About Resonance</h2>
+        <p class="modal__body">
+          Resonance is a playable audiovisual instrument. Each pad triggers a unique sound
+          from the selected pack. Layer multiple pads, engage loop mode to build beats,
+          randomize for inspiration, and record your session.
+        </p>
+        <div class="modal__features">
+          <div class="modal__feature">
+            <span class="mono-label">6 SOUND PACKS</span>
+            <p>Synth, Drums, Ambient, Bass, FX — and Words, where every word is a note.</p>
+          </div>
+          <div class="modal__feature">
+            <span class="mono-label">WORDS PACK</span>
+            <p>16 motivational words tuned to the A minor pentatonic scale. Every word is a note. Any combination sounds beautiful.</p>
+          </div>
+          <div class="modal__feature">
+            <span class="mono-label">LOOP MODE</span>
+            <p>Trigger pads that loop in tempo. Build layered compositions.</p>
+          </div>
+          <div class="modal__feature">
+            <span class="mono-label">REACTIVE VISUALS</span>
+            <p>The canvas responds to every sound in real time.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="script.js"></script>
+  </body>
+</html>
