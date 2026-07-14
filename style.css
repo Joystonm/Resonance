@@ -77,8 +77,8 @@
 
   /* Layout */
   --max-w: 1200px;
-  --pad-size: 96px;
-  --pad-gap: 12px;
+  --pad-size: 72px;
+  --pad-gap: 8px;
 }
 
 /* Light theme */
@@ -232,11 +232,11 @@ body {
   z-index: 1;
   max-width: var(--max-w);
   margin: 0 auto;
-  padding: var(--sp-5) var(--sp-5) var(--sp-8);
+  padding: var(--sp-3) var(--sp-5) var(--sp-4);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-8);
+  gap: var(--sp-4);
 }
 
 /* --- Reveal Animation --- */
@@ -313,28 +313,6 @@ body {
 }
 
 /* --- Icon Button --- */
-.icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-md);
-  color: var(--text-muted);
-  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-.icon-btn:hover {
-  color: var(--text);
-  border-color: var(--border-strong);
-  background: var(--surface-hover);
-}
-.icon-btn svg { width: 18px; height: 18px; }
-.icon-sun { display: none; }
-[data-theme="light"] .icon-moon { display: none; }
-[data-theme="light"] .icon-sun { display: block; }
-
 
 /* --- Visualizer --- */
 .visualizer-wrap {
@@ -344,7 +322,7 @@ body {
   border: 1px solid var(--border);
   background: var(--bg-elevated);
   aspect-ratio: 16 / 5;
-  max-height: 280px;
+  max-height: 220px;
   perspective: 600px;
 }
 
@@ -353,8 +331,8 @@ body {
   position: absolute;
   top: 50%;
   right: 5%;
-  width: 140px;
-  height: 140px;
+  width: 130px;
+  height: 130px;
   transform: translateY(-50%) rotateX(15deg) rotateZ(0deg);
   transform-style: preserve-3d;
   pointer-events: none;
@@ -435,7 +413,7 @@ body {
 .pads-section {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-3);
 }
 .pads-header {
   display: flex;
@@ -449,7 +427,7 @@ body {
   gap: var(--sp-1);
 }
 .pads-header__name {
-  font-size: 24px;
+  font-size: 18px;
   font-weight: 400;
   letter-spacing: -0.02em;
 }
@@ -491,7 +469,7 @@ kbd {
 /* --- Pad Grid --- */
 .pad-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(8, 1fr);
   gap: var(--pad-gap);
   perspective: 1000px;
   transform-style: preserve-3d;
@@ -532,7 +510,7 @@ kbd {
 /* --- Pad --- */
 .pad {
   position: relative;
-  aspect-ratio: 1;
+  height: 72px;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
   background: var(--surface);
@@ -540,7 +518,7 @@ kbd {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
+  gap: 4px;
   overflow: hidden;
   transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   transform-style: preserve-3d;
@@ -592,14 +570,14 @@ kbd {
 
 .pad__key {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 500;
   color: var(--text-dim);
   letter-spacing: 0.1em;
   z-index: 1;
 }
 .pad__label {
-  font-size: 13px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-muted);
   z-index: 1;
@@ -624,15 +602,15 @@ kbd {
 .deck {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-5);
-  padding: var(--sp-5);
+  gap: var(--sp-4);
+  padding: var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-xl);
 }
 .deck__panel {
   display: flex;
-  gap: var(--sp-6);
+  gap: var(--sp-5);
   flex: 1;
   min-width: 300px;
 }
@@ -743,20 +721,15 @@ kbd {
 .footer {
   display: flex;
   justify-content: space-between;
-  gap: var(--sp-6);
-  padding-top: var(--sp-6);
+  gap: var(--sp-4);
+  padding-top: var(--sp-4);
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
 }
-.footer__left, .footer__right {
+.footer__right {
   display: flex;
   flex-direction: column;
   gap: var(--sp-2);
-}
-.footer p {
-  font-size: 13px;
-  color: var(--text-muted);
-  max-width: 320px;
 }
 .footer__shortcuts {
   display: flex;
@@ -851,22 +824,27 @@ kbd {
   .deck__actions { justify-content: center; }
   .footer { flex-direction: column; }
   .visualizer__overlay { gap: var(--sp-5); }
+  /* Drop to 4 columns on tablet */
+  .pad-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 @media (max-width: 640px) {
-  .app { padding: var(--sp-4) var(--sp-4) var(--sp-6); gap: var(--sp-6); }
-  .pad-grid { gap: 8px; }
-  .pad__label { font-size: 11px; }
-  .pad__key { font-size: 9px; }
+  .app { padding: var(--sp-3) var(--sp-4) var(--sp-4); gap: var(--sp-4); }
+  .pad-grid { gap: 6px; grid-template-columns: repeat(4, 1fr); }
+  .pad { height: 60px; }
+  .pad__label { font-size: 10px; }
+  .pad__key { font-size: 8px; }
   .pads-header { flex-direction: column; align-items: flex-start; gap: var(--sp-2); }
   .deck__actions { flex-direction: column; }
   .btn { justify-content: center; }
   .footer__shortcuts { flex-direction: column; gap: var(--sp-2); }
   .visualizer__overlay { flex-wrap: wrap; gap: var(--sp-3); }
+  .visualizer-wrap { max-height: 120px; }
 }
 
 @media (max-width: 420px) {
-  .pad-grid { grid-template-columns: repeat(3, 1fr); }
+  .pad-grid { grid-template-columns: repeat(4, 1fr); }
+  .pad { height: 52px; }
 }
 
 /* --- Reduced Motion --- */

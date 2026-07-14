@@ -320,38 +320,75 @@ function playTone(sound, now, duration) {
 }
 
 function playBass(sound, now) {
-  // Sub oscillator
+  const freq = sound.freq
+  const duration = 1.2   // longer sustain — bass needs room
+
+  // --- Sub sine: the foundation, filtered to prevent rumble ---
   const sub = audioCtx.createOscillator()
+  const subFilter = audioCtx.createBiquadFilter()
   const subGain = audioCtx.createGain()
   sub.type = 'sine'
-  sub.frequency.value = sound.freq
+  sub.frequency.value = freq
+  // High-pass at 40Hz removes inaudible sub-rumble that muddies the mix
+  subFilter.type = 'highpass'
+  subFilter.frequency.value = 40
+  // Punchy attack, longer sustain, soft tail
   subGain.gain.setValueAtTime(0, now)
-  subGain.gain.linearRampToValueAtTime(0.3, now + 0.01)
-  subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5)
+  subGain.gain.linearRampToValueAtTime(0.55, now + 0.008)   // fast punch
+  subGain.gain.setValueAtTime(0.4, now + 0.05)              // slight dip after transient
+  subGain.gain.linearRampToValueAtTime(0.25, now + 0.4)     // sustain body
+  subGain.gain.exponentialRampToValueAtTime(0.001, now + duration)
 
-  // Harmonic oscillator with filter envelope
+  // --- Midrange sawtooth with gentle filter envelope for growl ---
   const osc = audioCtx.createOscillator()
   const oscGain = audioCtx.createGain()
   const filter = audioCtx.createBiquadFilter()
-  osc.type = sound.type || 'sawtooth'
-  osc.frequency.value = sound.freq
+  osc.type = 'sawtooth'
+  osc.frequency.value = freq
+  // Low Q (2) — musical resonance, not harsh honk
   filter.type = 'lowpass'
-  filter.Q.value = 8
-  filter.frequency.setValueAtTime(1500, now)
-  filter.frequency.exponentialRampToValueAtTime(200, now + 0.4)
+  filter.Q.value = 2
+  // Opens wide on attack, settles to a warm mid-range — the "pluck" shape
+  filter.frequency.setValueAtTime(freq * 8, now)              // bright attack
+  filter.frequency.exponentialRampToValueAtTime(freq * 3, now + 0.08)  // settle
+  filter.frequency.exponentialRampToValueAtTime(freq * 1.5, now + duration * 0.6)  // warm tail
   oscGain.gain.setValueAtTime(0, now)
-  oscGain.gain.linearRampToValueAtTime(0.25, now + 0.01)
-  oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.5)
+  oscGain.gain.linearRampToValueAtTime(0.22, now + 0.01)
+  oscGain.gain.setValueAtTime(0.18, now + 0.06)
+  oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.9)
 
-  sub.connect(subGain)
+  // --- Click transient: tiny noise burst for string/pluck attack articulation ---
+  const clickBuf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.015, audioCtx.sampleRate)
+  const clickData = clickBuf.getChannelData(0)
+  for (let i = 0; i < clickData.length; i++) clickData[i] = (Math.random() * 2 - 1)
+  const click = audioCtx.createBufferSource()
+  click.buffer = clickBuf
+  const clickFilter = audioCtx.createBiquadFilter()
+  clickFilter.type = 'bandpass'
+  clickFilter.frequency.value = freq * 4
+  clickFilter.Q.value = 1
+  const clickGain = audioCtx.createGain()
+  clickGain.gain.setValueAtTime(0.12, now)
+  clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.015)
+
+  // --- Routing ---
+  sub.connect(subFilter)
+  subFilter.connect(subGain)
   subGain.connect(dryGain)
+
   osc.connect(filter)
   filter.connect(oscGain)
   oscGain.connect(dryGain)
-  sub.start(now)
-  osc.start(now)
-  sub.stop(now + 0.5)
-  osc.stop(now + 0.5)
+  // Light reverb send on the mid layer only — keeps sub tight
+  oscGain.connect(reverbNode)
+
+  click.connect(clickFilter)
+  clickFilter.connect(clickGain)
+  clickGain.connect(dryGain)
+
+  sub.start(now);   sub.stop(now + duration)
+  osc.start(now);   osc.stop(now + duration)
+  click.start(now); click.stop(now + 0.02)
 }
 
 function playAmbient(sound, now) {
@@ -1236,16 +1273,6 @@ function setupControls() {
         requestAnimationFrame(() => padGrid.classList.add('is-entering'))
       })
     })
-  })
-
-  // Theme toggle
-  document.getElementById('themeToggle').addEventListener('click', toggleTheme)
-
-  // Info modal
-  const modal = document.getElementById('infoModal')
-  document.getElementById('infoBtn').addEventListener('click', () => modal.classList.add('is-open'))
-  modal.querySelectorAll('[data-close]').forEach((el) => {
-    el.addEventListener('click', () => modal.classList.remove('is-open'))
   })
 
   // Keyboard
