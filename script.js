@@ -202,9 +202,6 @@ let currentPack = 'synth'
 let activePads = new Set()
 let loopPads = new Set()
 let loopMode = false
-let recordMode = false
-let recordedEvents = []
-let recordStartTime = 0
 let bpm = 120
 
 /* --- Sound Synthesis --- */
@@ -218,27 +215,18 @@ function playSound(sound, padIndex) {
   // Route bass sounds through dedicated bass synth
   if (currentPack === 'bass' && sound.freq) {
     playBass(sound, now)
-    if (recordMode) {
-      recordedEvents.push({ time: now - recordStartTime, pack: currentPack, index: padIndex })
-    }
     return
   }
 
   // Route ambient sounds through dedicated ambient synth
   if (currentPack === 'ambient' && sound.freq) {
     playAmbient(sound, now)
-    if (recordMode) {
-      recordedEvents.push({ time: now - recordStartTime, pack: currentPack, index: padIndex })
-    }
     return
   }
 
   // Route words through dedicated word synth
   if (currentPack === 'words' && sound.type === 'word') {
     playWord(sound, now)
-    if (recordMode) {
-      recordedEvents.push({ time: now - recordStartTime, pack: currentPack, index: padIndex })
-    }
     return
   }
 
@@ -295,11 +283,6 @@ function playSound(sound, padIndex) {
     playCrash(now)
   } else {
     playTone(sound, now, duration)
-  }
-
-  // Record
-  if (recordMode) {
-    recordedEvents.push({ time: now - recordStartTime, pack: currentPack, index: padIndex })
   }
 }
 
@@ -1199,32 +1182,6 @@ function randomize() {
   })
 }
 
-/* --- Record --- */
-function toggleRecord() {
-  recordMode = !recordMode
-  const btn = document.getElementById('recordBtn')
-  btn.classList.toggle('is-active', recordMode)
-
-  if (recordMode) {
-    recordedEvents = []
-    recordStartTime = audioCtx ? audioCtx.currentTime : 0
-  } else {
-    // Playback recording
-    if (recordedEvents.length > 0) {
-      recordedEvents.forEach((evt) => {
-        setTimeout(() => {
-          const pack = packs[evt.pack]
-          const sound = pack.sounds[evt.index]
-          if (sound) {
-            playSound(sound, evt.index)
-            flashPad(evt.index)
-          }
-        }, evt.time * 1000)
-      })
-    }
-  }
-}
-
 /* --- Controls --- */
 function setupControls() {
   // Volume
@@ -1259,14 +1216,9 @@ function setupControls() {
   // Buttons
   document.getElementById('loopBtn').addEventListener('click', toggleLoopMode)
   document.getElementById('randomBtn').addEventListener('click', randomize)
-  document.getElementById('recordBtn').addEventListener('click', () => {
-    if (!audioCtx) initAudio()
-    toggleRecord()
-  })
   document.getElementById('clearBtn').addEventListener('click', () => {
     loopPads.clear()
     padElements.forEach((p) => p.classList.remove('is-looping'))
-    recordedEvents = []
     updatePadCount()
   })
 
@@ -1614,12 +1566,6 @@ function setupParallax() {
   window.addEventListener('scroll', () => {
     if (!ticking) {
       requestAnimationFrame(() => {
-        const scrollY = window.scrollY
-        const hero = document.querySelector('.hero__title')
-        if (hero) {
-          hero.style.transform = `translateZ(${scrollY * -0.3}px)`
-          hero.style.opacity = Math.max(0, 1 - scrollY / 400)
-        }
         // Tilt pad grid slightly based on scroll
         if (padGrid) {
           const rect = padGrid.getBoundingClientRect()

@@ -335,70 +335,6 @@ body {
 [data-theme="light"] .icon-moon { display: none; }
 [data-theme="light"] .icon-sun { display: block; }
 
-/* --- Hero --- */
-.hero {
-  padding: var(--sp-7) 0 var(--sp-4);
-  max-width: 720px;
-  perspective: 1000px;
-}
-.hero__title .line {
-  transition: transform 400ms var(--ease-out);
-}
-.hero.is-visible .hero__title .line:nth-child(1) {
-  animation: lineSlideIn 800ms var(--ease-out) 100ms both;
-}
-.hero.is-visible .hero__title .line:nth-child(2) {
-  animation: lineSlideIn 800ms var(--ease-out) 250ms both;
-}
-.hero.is-visible .hero__title .line:nth-child(3) {
-  animation: lineSlideIn 800ms var(--ease-out) 400ms both;
-}
-@keyframes lineSlideIn {
-  from { transform: translateY(100%); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
-}
-.hero__label {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--text-muted);
-  margin-bottom: var(--sp-5);
-}
-.dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-  box-shadow: 0 0 8px var(--green);
-  animation: dotBlink 2s ease-in-out infinite;
-}
-@keyframes dotBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
-
-.hero__title {
-  font-size: clamp(40px, 7vw, 80px);
-  font-weight: 300;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  margin-bottom: var(--sp-5);
-}
-.hero__title .line {
-  display: block;
-  overflow: hidden;
-}
-.hero__title em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--accent);
-}
-.hero__desc {
-  font-size: 16px;
-  line-height: 1.6;
-  color: var(--text-muted);
-  max-width: 520px;
-}
 
 /* --- Visualizer --- */
 .visualizer-wrap {
@@ -802,18 +738,6 @@ kbd {
   color: var(--coral);
   border-color: var(--coral);
 }
-.rec-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--text-dim);
-  transition: background var(--dur);
-}
-.btn.is-active .rec-dot {
-  background: var(--coral);
-  animation: recBlink 1s ease-in-out infinite;
-}
-@keyframes recBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
 /* --- Footer --- */
 .footer {
@@ -931,7 +855,6 @@ kbd {
 
 @media (max-width: 640px) {
   .app { padding: var(--sp-4) var(--sp-4) var(--sp-6); gap: var(--sp-6); }
-  .hero { padding: var(--sp-4) 0; }
   .pad-grid { gap: 8px; }
   .pad__label { font-size: 11px; }
   .pad__key { font-size: 9px; }
